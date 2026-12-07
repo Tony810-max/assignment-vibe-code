@@ -53,7 +53,7 @@ test("existing customer login, search/filter/sort, cart persistence, COD checkou
   await expect(page).toHaveURL(/\/login$/);
   await expect(
     page.getByRole("link", { name: "Đăng ký", exact: true }),
-  ).toHaveCount(0);
+  ).toHaveCount(1);
   await page.getByLabel("Email", { exact: true }).fill("buyer@pcshop.test");
   await page.getByLabel("Mật khẩu", { exact: true }).fill("DemoTest123!");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
@@ -428,7 +428,7 @@ test("expired session returns to login and permits signing in again", async ({
   ).toBeVisible();
 });
 
-test("admin login is isolated and registration is blocked", async ({
+test("admin login is isolated and customer registration creates customer-only accounts", async ({
   page,
 }, testInfo) => {
   await page.goto("/");
@@ -463,18 +463,20 @@ test("admin login is isolated and registration is blocked", async ({
   await expect(
     page.getByRole("link", { name: "Đăng ký", exact: true }),
   ).toHaveCount(0);
-  expect(
-    (
-      await page.request.post("/api/auth/register", {
-        data: {
-          email: "forbidden@pcshop.test",
-          password: "123123",
-          name: "Forbidden",
-          role: "admin",
-        },
-      })
-    ).status(),
-  ).toBe(403);
+  // Đăng ký qua API vẫn chỉ tạo tài khoản khách hàng dù client gửi role admin.
+  const registered = await page.request.post("/api/auth/register", {
+    data: {
+      email: "new-customer@pcshop.test",
+      password: "DemoTest123!",
+      name: "Khách mới",
+      role: "admin",
+    },
+  });
+  expect(registered.status()).toBe(201);
+  expect((await registered.json()).role).toBe("customer");
+  expect((await page.request.get("/api/admin/dashboard")).status()).toBe(
+    403,
+  );
   await page
     .getByLabel("Email", { exact: true })
     .fill("quangvu37781@gmail.com");
@@ -491,5 +493,8 @@ test("admin login is isolated and registration is blocked", async ({
   await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/login$/);
   await page.goto("/register");
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/register$/);
+  await expect(
+    page.getByRole("heading", { name: "Đăng ký tài khoản", exact: true }),
+  ).toBeVisible();
 });

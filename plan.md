@@ -27,7 +27,7 @@
 2. **Danh sách sản phẩm:** Tìm kiếm theo tên sản phẩm, lọc theo danh mục, sắp xếp giá thấp → cao / cao → thấp.
 3. **Chi tiết sản phẩm:** Tên, ảnh, giá, mô tả, tồn kho thực tế, nút chọn số lượng và thêm vào giỏ hàng.
 4. **Giỏ hàng:** Xem sản phẩm đã chọn, tăng/giảm số lượng, xóa sản phẩm, tính tổng tiền; đồng bộ `localStorage`.
-5. **Tài khoản:** Đăng nhập, đăng xuất, lưu session cookie an toàn. Tắt tạo tài khoản ở giao diện và API; giữ đăng nhập cho khách hàng cũ.
+5. **Tài khoản:** Đăng ký (chỉ tạo tài khoản khách hàng), đăng nhập, đăng xuất, lưu session cookie an toàn.
 6. **Đặt hàng COD:** Nhập tên người nhận, số điện thoại, địa chỉ giao hàng; yêu cầu đăng nhập trước khi checkout.
 7. **Đơn hàng của tôi:** Danh sách các đơn hàng đã đặt và theo dõi trạng thái đơn hàng (`pending`, `confirmed`, `shipping`, `delivered`, `cancelled`).
 
@@ -163,7 +163,7 @@ pc-shop/
 
 | Method | Endpoint | Quyền | Mục đích |
 |---|---|---|---|
-| `POST` | `/api/auth/register` | Bị tắt | Luôn trả `403`, không tạo tài khoản hoặc session |
+| `POST` | `/api/auth/register` | Public | Đăng ký tài khoản khách hàng (role luôn là `customer`, tự đăng nhập sau khi tạo) |
 | `POST` | `/api/auth/login` | Public | Đăng nhập hệ thống (tạo session cookie) |
 | `POST` | `/api/auth/logout` | Login | Đăng xuất (xóa session) |
 | `GET` | `/api/auth/me` | Login | Lấy thông tin user hiện tại trong phiên |
@@ -193,8 +193,8 @@ pc-shop/
 - [x] **TASK-03:** Soạn thảo `database/schema.sql`, `database/seed.sql` và script CLI `createAdmin.js`.
 
 ### Phase 2 — Xác thực & Phân quyền
-- [x] **TASK-04:** API đăng nhập/đăng xuất/me, hash bcrypt, middleware `requireLogin`/`requireAdmin`; khóa API đăng ký theo yêu cầu cập nhật 11/11/2026.
-- [x] **TASK-05:** `AuthContext.jsx`, trang đăng nhập khách hàng và `/admin/login` riêng; bảo vệ Checkout, MyOrders và Admin. `/register` chuyển về đăng nhập.
+- [x] **TASK-04:** API đăng nhập/đăng xuất/me, hash bcrypt, middleware `requireLogin`/`requireAdmin`; API đăng ký từng bị khóa theo yêu cầu cập nhật 11/11/2026, đã mở lại chỉ cho khách hàng (TASK-29).
+- [x] **TASK-05:** `AuthContext.jsx`, trang đăng nhập khách hàng và `/admin/login` riêng; bảo vệ Checkout, MyOrders và Admin. `/register` từng chuyển về đăng nhập, nay là trang đăng ký khách hàng (TASK-29).
 
 ### Phase 3 — Quản lý Sản phẩm & Danh mục
 - [x] **TASK-06:** Viết API public danh mục và sản phẩm (tìm kiếm, lọc danh mục, sắp xếp giá asc/desc).
@@ -223,7 +223,7 @@ pc-shop/
 - [x] **TASK-18:** Thiết kế lại trang chủ với hero xanh đậm, thông tin mua hàng và thẻ danh mục có hình SVG riêng theo loại linh kiện; trạng thái hover/focus và lưới responsive.
 - [x] **TASK-19:** Đồng bộ giao diện danh sách/chi tiết sản phẩm, giỏ hàng, checkout, lịch sử đơn, đăng nhập, footer, biểu mẫu và modal qua `frontend/src/theme.css`.
 - [x] **TASK-20:** Tách `/admin/login` khỏi StoreLayout; làm mới sidebar, tài khoản, breadcrumb, bảng quản lý và dashboard. Thêm lối tắt quản lý và đăng xuất admin.
-- [x] **TASK-21:** Tắt đăng ký ở UI và API. Bỏ trang Register; không cho CLI tạo tài khoản tùy ý. Giữ tài khoản khách hàng cũ.
+- [x] **TASK-21:** Tắt đăng ký ở UI và API. Bỏ trang Register; không cho CLI tạo tài khoản tùy ý. Giữ tài khoản khách hàng cũ. (Đã thay đổi ở TASK-29: đăng ký khách hàng được mở lại; CLI vẫn không tạo tài khoản tùy ý.)
 - [x] **TASK-22:** Đồng bộ duy nhất admin `quangvu37781@gmail.com` / `123123` khi khởi động, `db:init` hoặc `create-admin`; hash bcrypt, không gửi mật khẩu/hash về client. Chặn quyền admin của email khác.
 - [x] **TASK-23:** Cập nhật kiểm thử API và E2E theo luồng không đăng ký; kiểm tra mật khẩu 6 ký tự, đăng xuất, redirect admin, mobile và không có header/footer client.
 
@@ -237,6 +237,10 @@ Các file mới: `HardwareArt.jsx` (minh họa SVG và phân loại), `theme.css
 - [x] **TASK-26:** Dùng bảng màu chung từ `templates/DESIGN.md`; `design-tokens.css` là nguồn cho cả CSS và Tailwind. Bỏ UI cũ `theme.css`, `HardwareArt`, `Brand`, `Icon` (thay thế phần UI của Phase 7).
 - [x] **TASK-27:** Sửa Vite/PostCSS/Tailwind để chạy từ thư mục gốc hoặc frontend; sửa CSS icon và tràn bố cục mobile. Lưu font/ảnh mẫu cục bộ.
 - [x] **TASK-28:** Rà soát đủ các màn ở 390/768/1280/1440px; chạy 15 kiểm thử backend, 4 kiểm thử frontend, 8 bài E2E và build production. Bổ sung báo cáo [TEMPLATE_AUDIT.md](TEMPLATE_AUDIT.md).
+
+### Phase 9 — Đăng ký tài khoản khách hàng (07/12/2026)
+
+- [x] **TASK-29:** Mở lại đăng ký chỉ cho khách hàng: `POST /api/auth/register` tạo tài khoản role `customer` duy nhất (bỏ qua `role` trong request body), hash bcrypt, email trùng trả 409, tự đăng nhập sau khi tạo. Thêm trang `/register` và link "Đăng ký" trên trang đăng nhập khách hàng; `/admin/login` không có link đăng ký và vẫn chỉ chấp nhận tài khoản admin cố định.
 
 ## 7. Các quy tắc quan trọng cần tuân thủ
 
