@@ -8,6 +8,18 @@ import { attachItems } from './orders.js';
 const router = Router();
 router.use(requireLogin, requireAdmin);
 router.get('/products', async (req, res) => res.json(await listProducts(req.query, true)));
+router.get('/customers', async (req, res) => {
+  const [rows] = await pool.execute(
+    `SELECT u.id, u.name, u.email, u.created_at,
+       COUNT(o.id) AS total_orders,
+       COALESCE(SUM(CASE WHEN o.status = 'delivered' THEN o.total_amount ELSE 0 END), 0) AS total_spent,
+       MAX(o.created_at) AS last_order_at
+     FROM users u LEFT JOIN orders o ON o.user_id = u.id
+     WHERE u.role = 'customer'
+     GROUP BY u.id, u.name, u.email, u.created_at ORDER BY u.id DESC`,
+  );
+  res.json(rows);
+});
 router.get('/orders', async (req, res) => {
   const status = req.query.status;
   if (status && !Object.hasOwn(transitions, status))

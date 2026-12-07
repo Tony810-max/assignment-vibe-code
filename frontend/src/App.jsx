@@ -14,6 +14,7 @@ import MyOrders from "./pages/MyOrders";
 import Dashboard from "./pages/admin/Dashboard";
 import AdminProducts from "./pages/admin/Products";
 import Categories from "./pages/admin/Categories";
+import Customers from "./pages/admin/Customers";
 import Orders from "./pages/admin/Orders";
 
 const storePages = [
@@ -70,6 +71,11 @@ const adminPages = [
     title: "Quản lý đơn hàng",
     description: "Xem đơn hàng và cập nhật trạng thái giao hàng.",
   },
+  {
+    path: "customers",
+    title: "Quản lý khách hàng",
+    description: "Xem khách hàng đã đăng ký và lịch sử mua hàng.",
+  },
 ];
 
 function RouteEffects() {
@@ -120,6 +126,7 @@ export default function App() {
             <Route path="categories" element={<Categories />} />
             <Route path="products" element={<AdminProducts />} />
             <Route path="orders" element={<Orders />} />
+            <Route path="customers" element={<Customers />} />
             <Route
               path="*"
               element={
