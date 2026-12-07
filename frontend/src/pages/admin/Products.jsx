@@ -11,7 +11,6 @@ import Modal from "../../components/Modal";
 import Pagination from "../../components/Pagination";
 import ProductRow from "../../components/admin/ProductRow";
 import ProductForm from "../../components/admin/ProductForm";
-import CategoryManager from "../../components/admin/CategoryManager";
 const blank = {
   name: "",
   category_id: "",
@@ -129,7 +128,7 @@ export default function AdminProducts() {
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <span className="font-label-code-sm text-label-code-sm uppercase tracking-widest text-primary-fixed-dim">
-              {"MODULE // KHO & SẢN PHẨM"}
+              {"MODULE // SẢN PHẨM"}
             </span>
             <span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
             <span className="font-label-code-sm text-label-code-sm text-outline font-mono">
@@ -137,11 +136,11 @@ export default function AdminProducts() {
             </span>
           </div>
           <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">
-            {"Quản lý Sản phẩm & Danh mục"}
+            {"Quản lý sản phẩm"}
           </h1>
           <p className="font-body-sm text-body-sm text-on-surface-variant max-w-2xl">
             {
-              "Quản trị danh mục phần cứng linh kiện PC, kiểm soát trạng thái niêm yết, cấu hình SKU và định mức tồn kho an toàn."
+              "Quản trị linh kiện PC, kiểm soát trạng thái niêm yết, cấu hình SKU và định mức tồn kho an toàn."
             }
           </p>
         </div>
@@ -249,18 +248,6 @@ export default function AdminProducts() {
           </div>
         </div>
         <div className="flex items-center gap-space-sm justify-end">
-          <a
-            className="flex items-center gap-1.5 px-space-md py-2 bg-surface-container hover:bg-surface-container-high text-secondary-fixed font-label-code-sm text-label-code-sm rounded-DEFAULT transition-all"
-            href="#category-manager-section"
-          >
-            <span
-              aria-hidden="true"
-              className="material-symbols-outlined text-[16px]"
-            >
-              {"folder_managed"}
-            </span>
-            <span>{"DANH MỤC PHẦN CỨNG"}</span>
-          </a>
           <button
             className="flex items-center gap-2 px-space-lg py-2 bg-primary-container hover:bg-primary-fixed-dim text-surface-container-lowest font-label-code-md text-label-code-md font-bold uppercase tracking-wider rounded-DEFAULT shadow-lg transition-transform active:translate-y-0.5"
             id="openCreateModalBtn"
@@ -359,14 +346,6 @@ export default function AdminProducts() {
         </div>
       </div>
       <ApiFeedback result={categories} />
-      <CategoryManager
-        categories={categories.data || []}
-        products={products.data || []}
-        reload={() => {
-          categories.reload();
-          products.reload();
-        }}
-      />
       {editing && (
         <Modal
           title={editing.id ? "Sửa sản phẩm" : "Thêm sản phẩm"}

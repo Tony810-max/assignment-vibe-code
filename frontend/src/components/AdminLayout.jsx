@@ -111,7 +111,7 @@ export default function AdminLayout() {
                 >
                   {"inventory_2"}
                 </span>
-                <span>{"Kho linh kiện"}</span>
+                <span>{"Quản lý danh mục"}</span>
               </NavLink>
               <NavLink
                 to="/admin/orders"
@@ -132,10 +132,16 @@ export default function AdminLayout() {
                 </span>
                 <span>{"Đơn hàng hệ thống"}</span>
               </NavLink>
-              <button
-                className="flex items-center gap-space-sm px-space-sm py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all text-body-sm font-body-sm rounded-DEFAULT"
-                disabled
-                title="Chức năng ngoài phạm vi hệ thống hiện tại"
+              <NavLink
+                to="/admin/customers"
+                end={true}
+                onClick={() => setOpen(false)}
+                className={({ isActive }) =>
+                  "flex items-center gap-space-sm px-space-sm py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all text-body-sm font-body-sm rounded-DEFAULT" +
+                  (isActive
+                    ? " bg-surface-container-high text-primary-fixed border-l-2 border-primary-container"
+                    : "")
+                }
               >
                 <span
                   aria-hidden="true"
@@ -144,20 +150,7 @@ export default function AdminLayout() {
                   {"group"}
                 </span>
                 <span>{"Khách hàng"}</span>
-              </button>
-              <button
-                className="flex items-center gap-space-sm px-space-sm py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all text-body-sm font-body-sm rounded-DEFAULT"
-                disabled
-                title="Chức năng ngoài phạm vi hệ thống hiện tại"
-              >
-                <span
-                  aria-hidden="true"
-                  className="material-symbols-outlined text-[18px]"
-                >
-                  {"settings"}
-                </span>
-                <span>{"Cấu hình hệ thống"}</span>
-              </button>
+              </NavLink>
             </nav>
           </div>
         </div>
