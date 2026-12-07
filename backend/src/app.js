@@ -69,12 +69,22 @@ export async function createApp() {
   app.use((req, res) => res.status(404).json({ message: 'Không tìm thấy API.' }));
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
-    if (error.code === 'ER_DUP_ENTRY')
-      return res.status(409).json({ message: 'Email hoặc tên danh mục đã tồn tại.' });
+    if (error.code === 'ER_DUP_ENTRY') {
+      // Một thông báo chung cho cả email và tên danh mục sẽ nói sai đối tượng.
+      // Xác định ràng buộc bị vi phạm từ tên key trong thông báo của MySQL.
+      const key = error.sqlMessage || error.message || '';
+      if (key.includes('users.email'))
+        return res
+          .status(409)
+          .json({ message: 'Email đã được đăng ký. Vui lòng dùng email khác hoặc đăng nhập.' });
+      if (key.includes('categories.name'))
+        return res.status(409).json({ message: 'Tên danh mục đã tồn tại.' });
+      return res.status(409).json({ message: 'Dữ liệu đã tồn tại.' });
+    }
     if (error.code === 'ER_ROW_IS_REFERENCED_2')
       return res.status(409).json({ message: 'Danh mục còn sản phẩm liên kết, không thể xóa.' });
     if (error.code === 'ER_NO_REFERENCED_ROW_2')
-      return res.status(400).json({ message: 'Danh mục hoặc dữ liệu liên kết không tồn tại.' });
+      return res.status(400).json({ message: 'Danh mục đã chọn không tồn tại.' });
     if (error.code === 'ER_LOCK_DEADLOCK' || error.code === 'ER_LOCK_WAIT_TIMEOUT')
       return res.status(409).json({ message: 'Dữ liệu đang được cập nhật. Vui lòng thử lại.' });
     if (error.type === 'entity.parse.failed')
