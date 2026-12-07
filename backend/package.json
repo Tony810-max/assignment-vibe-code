@@ -1,0 +1,31 @@
+{
+  "name": "pc-shop-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "npm run db:start",
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "setup:env": "node scripts/setupEnv.js",
+    "db:init": "node scripts/initDatabase.js",
+    "db:audit": "node scripts/auditDatabase.js",
+    "db:sync": "node scripts/syncDatabase.js",
+    "db:start": "node scripts/startLocalDatabase.js",
+    "create-admin": "node scripts/createAdmin.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "engines": { "node": ">=22.12.0" },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "express-mysql-session": "^3.0.3",
+    "express-session": "^1.18.2",
+    "mysql2": "^3.24.6"
+  },
+  "overrides": {
+    "express-mysql-session": { "mysql2": "$mysql2" }
+  }
+}
