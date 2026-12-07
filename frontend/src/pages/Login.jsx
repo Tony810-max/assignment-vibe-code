@@ -107,6 +107,18 @@ export default function Login({ admin = false }) {
           {busy ? "Đang đăng nhập…" : "Đăng nhập"}
           <Symbol name="arrow_forward" className="text-[18px]" />
         </button>
+        {!admin && (
+          <p className="text-body-sm text-on-surface-variant">
+            Chưa có tài khoản?{" "}
+            <Link
+              to="/register"
+              state={location.state ?? undefined}
+              className="text-primary hover:underline"
+            >
+              Đăng ký
+            </Link>
+          </p>
+        )}
         <Link
           to="/"
           className="text-body-sm text-on-surface-variant hover:text-primary"

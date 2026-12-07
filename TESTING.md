@@ -28,7 +28,7 @@ Ngày cập nhật kiểm thử: **13/11/2026**.
 
 Đợt 13/11 bổ sung đối chiếu 7 mẫu, kiểm tra CSS/ảnh/font cục bộ và bố cục ở 390/768/1280/1440 px. Đã sửa lỗi root/config phụ thuộc thư mục chạy, CSS icon ghi đè utility và tràn giỏ hàng/header. Kết quả và giới hạn đối chiếu xem [TEMPLATE_AUDIT.md](TEMPLATE_AUDIT.md).
 
-1. Đăng ký luôn trả 403, không thêm user; admin cố định đăng nhập được bằng mật khẩu 6 ký tự, email không phân biệt hoa/thường, mật khẩu được hash, không trả hash về client, cookie HttpOnly/SameSite, đăng xuất và mật khẩu sai.
+1. Đăng ký tạo tài khoản khách hàng (role luôn là `customer` kể cả khi client gửi `role: admin`), tự đăng nhập sau khi tạo; email trùng trả 409, dữ liệu sai trả 400; admin cố định đăng nhập được bằng mật khẩu 6 ký tự, email không phân biệt hoa/thường, mật khẩu được hash, không trả hash về client, cookie HttpOnly/SameSite, đăng xuất và mật khẩu sai.
 2. Request chưa đăng nhập bị chặn; khách hàng không có quyền admin; admin dùng email khác bị từ chối đăng nhập; chặn origin ghi dữ liệu không được phép và sai Content-Type.
 3. Session đọc lại được khi dựng app/session store mới dùng cùng database và secret.
 4. Tìm kiếm, lọc, sắp xếp; từ khóa có ký tự SQL không vượt truy vấn; kiểm tra tham số không hợp lệ.
@@ -47,13 +47,13 @@ Ngày cập nhật kiểm thử: **13/11/2026**.
 ## Giao diện và giỏ hàng
 
 - Unit: gộp số lượng, giới hạn tồn kho, số lượng không hợp lệ, localStorage hỏng/bị chặn và ID trùng.
-- E2E khách: tìm/lọc/sắp xếp, chi tiết, thêm/tăng/giảm giỏ, tải lại vẫn còn giỏ, chuyển tới đăng nhập bằng tài khoản fixture đã có khi checkout, đặt COD thành công, lịch sử đơn, session sau tải lại, chặn quyền admin. Không dùng API đăng ký để tạo fixture.
+- E2E khách: tìm/lọc/sắp xếp, chi tiết, thêm/tăng/giảm giỏ, tải lại vẫn còn giỏ, chuyển tới đăng nhập bằng tài khoản fixture đã có khi checkout, đặt COD thành công, lịch sử đơn, session sau tải lại, chặn quyền admin. Trang đăng nhập có link sang trang đăng ký khách hàng.
 - E2E admin: modal thêm/sửa danh mục và sản phẩm, ẩn sản phẩm, chặn xóa danh mục còn sản phẩm, xóa danh mục rỗng, chi tiết đơn, xác nhận/giao/hủy, lọc đơn và dashboard.
 - Mobile 390×844: menu, trang chủ/sản phẩm/chi tiết/giỏ/tài khoản, không tràn ngang toàn trang; bảng quản trị cuộn trong vùng riêng. Xem screenshot trang chủ và quản trị.
 - Trạng thái rỗng, hết hàng, 404, API tạm lỗi và thử lại; giỏ hỏng không làm ứng dụng crash.
 - Đồng bộ giỏ giữa hai tab; đổi giá/tồn từ admin phản ánh ở giỏ sau khi tải lại; sản phẩm ngừng bán chặn checkout; xóa giỏ đồng bộ qua tab còn lại.
 - Phiên bị hủy phía server: API 401 đưa về đăng nhập và cho phép đăng nhập lại bình thường.
-- Admin riêng: truy cập thẳng `/admin/products` khi chưa đăng nhập chuyển đến `/admin/login`, không có header/footer/announcement của cửa hàng; đăng nhập quay về đúng trang yêu cầu, hiện/ẩn mật khẩu hoạt động, đăng xuất về admin login, `/register` chuyển về `/login`.
+- Admin riêng: truy cập thẳng `/admin/products` khi chưa đăng nhập chuyển đến `/admin/login`, không có header/footer/announcement của cửa hàng; đăng nhập quay về đúng trang yêu cầu, hiện/ẩn mật khẩu hoạt động, đăng xuất về admin login; `/admin/login` không có link đăng ký; `/register` mở trang đăng ký tài khoản khách hàng, gửi `role: admin` vẫn chỉ tạo tài khoản khách hàng.
 - Đã xem ảnh trang chủ và đăng nhập admin trên desktop 1440×1000; trang chủ, bảng sản phẩm và đăng nhập admin trên mobile 390×844. Minh họa danh mục, bố cục chữ, màu sắc và vùng cuộn bảng hiển thị đúng.
 
 Ảnh được tạo tại `frontend/test-results` bởi Playwright. Mỗi lần chạy test sẽ thay thế thư mục kết quả của lượt trước.

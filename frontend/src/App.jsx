@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import StoreLayout from "./components/StoreLayout";
 import AdminLayout from "./components/AdminLayout";
 import Home from "./pages/Home";
@@ -9,6 +9,7 @@ import Products from "./pages/Products";
 import ProductDetail from "./pages/ProductDetail";
 import Cart from "./pages/Cart";
 import Login from "./pages/Login";
+import Register from "./pages/Register";
 import Checkout from "./pages/Checkout";
 import MyOrders from "./pages/MyOrders";
 import Dashboard from "./pages/admin/Dashboard";
@@ -37,6 +38,11 @@ const storePages = [
     path: "login",
     title: "Đăng nhập",
     description: "Chào mừng bạn trở lại PC Shop.",
+  },
+  {
+    path: "register",
+    title: "Đăng ký",
+    description: "Tạo tài khoản khách hàng TechPC.",
   },
   {
     path: "admin/login",
@@ -104,7 +110,7 @@ export default function App() {
           <Route path="products/:id" element={<ProductDetail />} />
           <Route path="cart" element={<Cart />} />
           <Route path="login" element={<Login />} />
-          <Route path="register" element={<Navigate to="/login" replace />} />
+          <Route path="register" element={<Register />} />
           <Route element={<ProtectedRoute />}>
             <Route path="checkout" element={<Checkout />} />
             <Route path="my-orders" element={<MyOrders />} />

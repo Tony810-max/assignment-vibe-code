@@ -100,14 +100,49 @@ after(async () => {
   if (fixture) await fixture.cleanup();
 });
 
-test('registration disabled; fixed admin password, hashing, session and logout', async () => {
+test('customer registration creates customer-only accounts, auto signs in, and rejects duplicates', async () => {
   const who = client();
   const [[before]] = await pool.execute('SELECT COUNT(*) AS n FROM users');
-  for (const body of [{}, { name: 'New User', email: 'new@test.local', password: 'TestPass123!', role: 'admin' }]) {
-    assert.equal((await who.request('/auth/register', 'POST', body)).status, 403);
+  for (const body of [
+    {},
+    { name: 'New User', email: 'not-an-email', password: 'TestPass123!' },
+    { name: 'New User', email: 'new@test.local', password: '' },
+    { name: '', email: 'new@test.local', password: 'TestPass123!' },
+  ]) {
+    assert.equal((await who.request('/auth/register', 'POST', body)).status, 400);
   }
+  const [[afterInvalid]] = await pool.execute('SELECT COUNT(*) AS n FROM users');
+  assert.equal(afterInvalid.n, before.n);
+  // Role gửi từ client bị bỏ qua: đăng ký luôn tạo tài khoản khách hàng.
+  const created = await who.request('/auth/register', 'POST', {
+    name: 'New User', email: 'new@test.local', password: 'TestPass123!', role: 'admin',
+  });
+  assert.equal(created.status, 201);
+  assert.equal(created.data.role, 'customer');
+  assert.equal(created.data.email, 'new@test.local');
+  assert.equal(created.data.password_hash, undefined);
+  assert.match(created.headers.get('set-cookie'), /HttpOnly/i);
+  const [[user]] = await pool.execute('SELECT password_hash, role FROM users WHERE email = ?', ['new@test.local']);
+  assert.equal(user.role, 'customer');
+  assert.notEqual(user.password_hash, 'TestPass123!');
+  assert.ok(await bcrypt.compare('TestPass123!', user.password_hash));
+  // Tự đăng nhập sau khi tạo: cùng client đọc được hồ sơ của mình.
+  assert.equal((await who.request('/auth/me')).data.email, 'new@test.local');
+  // Tài khoản mới không có quyền admin.
+  assert.equal((await who.request('/admin/dashboard')).status, 403);
+  // Email trùng bị từ chối.
+  assert.equal(
+    (await client().request('/auth/register', 'POST', {
+      name: 'Duplicate', email: 'new@test.local', password: 'TestPass123!',
+    })).status,
+    409,
+  );
   const [[after]] = await pool.execute('SELECT COUNT(*) AS n FROM users');
-  assert.equal(after.n, before.n);
+  assert.equal(after.n, before.n + 1);
+});
+
+test('fixed admin password, hashing, session and logout', async () => {
+  const who = client();
   const login = await who.request('/auth/login', 'POST', {
     email: 'QUANGVU37781@gmail.com', password: '123123',
   });

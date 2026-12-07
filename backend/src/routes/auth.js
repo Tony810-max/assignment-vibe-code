@@ -31,8 +31,21 @@ async function signIn(req, userId) {
   );
 }
 
-router.post('/register', (req, res) => {
-  res.status(403).json({ message: 'Chức năng tạo tài khoản đã được tắt.' });
+router.post('/register', async (req, res) => {
+  const name = text(req.body.name, 'Họ và tên', 100);
+  const { email, password } = credentials(req.body);
+  const passwordHash = await bcrypt.hash(password, 12);
+  // Role luôn là 'customer': không bao giờ nhận role từ request body.
+  const [result] = await pool.execute(
+    'INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)',
+    [name, email, passwordHash, 'customer'],
+  );
+  await signIn(req, result.insertId);
+  const [[user]] = await pool.execute(
+    'SELECT id, name, email, role FROM users WHERE id = ?',
+    [result.insertId],
+  );
+  res.status(201).json(user);
 });
 
 router.post('/login', async (req, res) => {

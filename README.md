@@ -5,7 +5,7 @@ Website demo bán linh kiện PC/Laptop với **React + Vite + JavaScript + Tail
 ## Chức năng
 
 - Cửa hàng: danh mục, sản phẩm mới, tìm kiếm theo tên, lọc danh mục, sắp xếp giá, chi tiết và tồn kho.
-- Tài khoản: đăng nhập, đăng xuất; tắt đăng ký ở cả giao diện và API. Mật khẩu hash bcrypt, session cookie `httpOnly`, `sameSite=lax`.
+- Tài khoản: đăng ký tài khoản khách hàng, đăng nhập, đăng xuất. Mật khẩu hash bcrypt, session cookie `httpOnly`, `sameSite=lax`.
 - Giỏ hàng lưu `localStorage`: thêm, tăng/giảm, xóa; xử lý dữ liệu lưu hỏng và đối chiếu giá/tồn kho mới.
 - Đặt hàng COD sau đăng nhập; xem các đơn hàng của chính mình và trạng thái giao hàng.
 - Quản trị: CRUD danh mục, thêm/sửa/ẩn/hiện sản phẩm, quản lý đơn và dashboard.
@@ -78,7 +78,7 @@ Backend tự đồng bộ tài khoản này khi khởi động hoặc chạy `db
 npm.cmd --prefix backend run create-admin
 ```
 
-Lệnh không nhận thông tin tài khoản mới; chỉ đồng bộ đúng email/mật khẩu ở trên. Nếu email đã có, cập nhật mật khẩu và quyền admin cho tài khoản đó. Các email admin khác không thể đăng nhập quản trị. Không có giao diện tạo tài khoản; `POST /api/auth/register` luôn trả `403`. `/register` chuyển về `/login`. Khách hàng đã có tài khoản vẫn có thể đăng nhập và đặt hàng.
+Lệnh không nhận thông tin tài khoản mới; chỉ đồng bộ đúng email/mật khẩu ở trên. Nếu email đã có, cập nhật mật khẩu và quyền admin cho tài khoản đó. Các email admin khác không thể đăng nhập quản trị. Khách hàng tự tạo tài khoản tại **http://localhost:5173/register** (`POST /api/auth/register` chỉ tạo tài khoản khách hàng, không thể tạo admin); sau khi đăng ký sẽ tự đăng nhập và có thể đặt hàng.
 
 `/admin/login` và toàn bộ `/admin/*` dùng giao diện quản trị riêng, không có header/footer cửa hàng. Đăng xuất admin trở về trang đăng nhập quản trị.
 
@@ -104,7 +104,7 @@ npm.cmd --prefix frontend run dev
 
 Vite chuyển tiếp `/api` đến backend cổng 3001; các request dùng `credentials: 'include'`. Dùng đúng địa chỉ `localhost:5173` để khớp `FRONTEND_ORIGIN`. Dừng server bằng `Ctrl+C`.
 
-Thử luồng: chọn sản phẩm → thêm vào giỏ → đặt hàng → đăng nhập bằng tài khoản đã có → nhập địa chỉ → xác nhận COD → xem đơn. Sau đó đăng nhập admin, mở Đơn hàng và chuyển `Chờ xác nhận → Đã xác nhận → Đang giao → Đã giao`, hoặc hủy đơn chưa giao.
+Thử luồng: chọn sản phẩm → thêm vào giỏ → đặt hàng → đăng ký tài khoản mới (hoặc đăng nhập bằng tài khoản đã có) → nhập địa chỉ → xác nhận COD → xem đơn. Sau đó đăng nhập admin, mở Đơn hàng và chuyển `Chờ xác nhận → Đã xác nhận → Đang giao → Đã giao`, hoặc hủy đơn chưa giao.
 
 ## 6. Kiểm thử
 
