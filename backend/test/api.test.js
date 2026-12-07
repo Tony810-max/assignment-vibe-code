@@ -130,13 +130,12 @@ test('customer registration creates customer-only accounts, auto signs in, and r
   assert.equal((await who.request('/auth/me')).data.email, 'new@test.local');
   // Tài khoản mới không có quyền admin.
   assert.equal((await who.request('/admin/dashboard')).status, 403);
-  // Email trùng bị từ chối.
-  assert.equal(
-    (await client().request('/auth/register', 'POST', {
-      name: 'Duplicate', email: 'new@test.local', password: 'TestPass123!',
-    })).status,
-    409,
-  );
+  // Email trùng bị từ chối với đúng thông báo (không nhắc tới tên danh mục).
+  const duplicate = await client().request('/auth/register', 'POST', {
+    name: 'Duplicate', email: 'new@test.local', password: 'TestPass123!',
+  });
+  assert.equal(duplicate.status, 409);
+  assert.match(duplicate.data.message, /Email đã được đăng ký/);
   const [[after]] = await pool.execute('SELECT COUNT(*) AS n FROM users');
   assert.equal(after.n, before.n + 1);
 });
@@ -246,7 +245,14 @@ test('category CRUD enforces uniqueness and foreign keys even for hidden product
   const created = await admin.request('/categories', 'POST', { name: 'Category CRUD' });
   assert.equal(created.status, 201);
   const id = created.data.id;
-  assert.equal((await admin.request('/categories', 'POST', { name: 'Category CRUD' })).status, 409);
+  const duplicate = await admin.request('/categories', 'POST', { name: 'Category CRUD' });
+  assert.equal(duplicate.status, 409);
+  assert.match(duplicate.data.message, /Tên danh mục đã tồn tại/);
+  assert.equal(
+    (await admin.request(`/categories/${id}`, 'PUT', { name: 'Renamed category' })).status,
+    200,
+  );
+  // Lưu lại cùng tên (không đổi dữ liệu) vẫn thành công, không báo 404.
   assert.equal(
     (await admin.request(`/categories/${id}`, 'PUT', { name: 'Renamed category' })).status,
     200,
@@ -264,6 +270,11 @@ test('product CRUD validates inputs, soft deletes, and can restore products', as
     200,
   );
   assert.equal((await client().request(`/products/${p.id}`)).data.stock, 5);
+  // Lưu lại đúng các giá trị hiện tại (không đổi dữ liệu) vẫn thành công.
+  assert.equal(
+    (await admin.request(`/products/${p.id}`, 'PUT', { ...p, name: 'Updated', stock: 5 })).status,
+    200,
+  );
   for (const body of [
     { ...p, price: -1 },
     { ...p, stock: 1.5 },
@@ -272,6 +283,8 @@ test('product CRUD validates inputs, soft deletes, and can restore products', as
     { ...p, category_id: 999999 },
   ])
     assert.equal((await admin.request('/products', 'POST', body)).status, 400);
+  assert.equal((await admin.request(`/products/${p.id}`, 'DELETE', {})).status, 200);
+  // Ẩn lại một sản phẩm đã ẩn vẫn thành công, không báo 404.
   assert.equal((await admin.request(`/products/${p.id}`, 'DELETE', {})).status, 200);
   assert.equal((await client().request(`/products/${p.id}`)).status, 404);
   assert.ok(

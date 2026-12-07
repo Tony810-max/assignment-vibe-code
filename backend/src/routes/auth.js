@@ -34,6 +34,9 @@ async function signIn(req, userId) {
 router.post('/register', async (req, res) => {
   const name = text(req.body.name, 'Họ và tên', 100);
   const { email, password } = credentials(req.body);
+  const [[existing]] = await pool.execute('SELECT id FROM users WHERE email = ?', [email]);
+  if (existing)
+    throw new HttpError(409, 'Email đã được đăng ký. Vui lòng dùng email khác hoặc đăng nhập.');
   const passwordHash = await bcrypt.hash(password, 12);
   // Role luôn là 'customer': không bao giờ nhận role từ request body.
   const [result] = await pool.execute(

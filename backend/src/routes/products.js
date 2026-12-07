@@ -57,18 +57,22 @@ router.put('/:id', async (req, res) => {
   const values = productInput(req.body);
   if (![0, 1, undefined].includes(req.body.is_active))
     throw new HttpError(400, 'Trạng thái hiển thị không hợp lệ.');
-  const [result] = await pool.execute(
+  const id = integer(req.params.id, 'Mã sản phẩm');
+  const [[existing]] = await pool.execute('SELECT id FROM products WHERE id = ?', [id]);
+  if (!existing) throw new HttpError(404, 'Không tìm thấy sản phẩm.');
+  // Không dùng affectedRows để kết luận tồn tại: UPDATE không đổi dữ liệu
+  // vẫn trả affectedRows = 0 dù sản phẩm có thật.
+  await pool.execute(
     'UPDATE products SET category_id = ?, name = ?, price = ?, stock = ?, image_url = ?, description = ?, is_active = ? WHERE id = ?',
-    [...values, req.body.is_active ?? 1, integer(req.params.id, 'Mã sản phẩm')],
+    [...values, req.body.is_active ?? 1, id],
   );
-  if (!result.affectedRows) throw new HttpError(404, 'Không tìm thấy sản phẩm.');
   res.json({ message: 'Đã cập nhật sản phẩm.' });
 });
 router.delete('/:id', async (req, res) => {
-  const [result] = await pool.execute('UPDATE products SET is_active = 0 WHERE id = ?', [
-    integer(req.params.id, 'Mã sản phẩm'),
-  ]);
-  if (!result.affectedRows) throw new HttpError(404, 'Không tìm thấy sản phẩm.');
+  const id = integer(req.params.id, 'Mã sản phẩm');
+  const [[existing]] = await pool.execute('SELECT id FROM products WHERE id = ?', [id]);
+  if (!existing) throw new HttpError(404, 'Không tìm thấy sản phẩm.');
+  await pool.execute('UPDATE products SET is_active = 0 WHERE id = ?', [id]);
   res.json({ message: 'Đã ẩn sản phẩm.' });
 });
 export default router;

@@ -5,6 +5,14 @@ import { HttpError, integer, transitions } from '../utils.js';
 import { listProducts } from './products.js';
 import { attachItems } from './orders.js';
 
+const statusLabels = {
+  pending: 'Chờ xác nhận',
+  confirmed: 'Đã xác nhận',
+  shipping: 'Đang giao',
+  delivered: 'Đã giao',
+  cancelled: 'Đã hủy',
+};
+
 const router = Router();
 router.use(requireLogin, requireAdmin);
 router.get('/products', async (req, res) => res.json(await listProducts(req.query, true)));
@@ -52,7 +60,10 @@ router.patch('/orders/:id/status', async (req, res) => {
     if (!order) throw new HttpError(404, 'Không tìm thấy đơn hàng.');
     if (order.status === status) return;
     if (!transitions[order.status].includes(status))
-      throw new HttpError(409, 'Không thể chuyển trạng thái đơn hàng theo yêu cầu.');
+      throw new HttpError(
+        409,
+        `Không thể chuyển đơn hàng từ "${statusLabels[order.status]}" sang "${statusLabels[status]}".`,
+      );
     if (status === 'cancelled') {
       const [items] = await connection.execute(
         'SELECT product_id, quantity FROM order_items WHERE order_id = ? ORDER BY product_id',
